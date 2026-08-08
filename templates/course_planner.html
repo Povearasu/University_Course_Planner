@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Course Planner</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body>
+    <nav class="navbar navbar-expand-lg navbar-dark bg-primary">
+        <div class="container">
+            <a class="navbar-brand" href="#">Course Planner</a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav me-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" href="{{ url_for('dashboard') }}">Dashboard</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link active" href="{{ url_for('course_planner') }}">Course Planner</a>
+                    </li>
+                </ul>
+                <div class="d-flex">
+                    <span class="navbar-text me-3">
+                        Welcome, {{ session.get('name', 'Student') }}
+                    </span>
+                    <a href="{{ url_for('logout') }}" class="btn btn-outline-light btn-sm">Logout</a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container mt-4">
+        <div class="row">
+            <div class="col-12">
+                <div class="card mb-4">
+                    <div class="card-header bg-primary text-white">
+                        <h5 class="card-title mb-0">Your Optimized Course Plan</h5>
+                    </div>
+                    <div class="card-body">
+                        <p class="card-text">
+                            This plan is generated using advanced algorithms to optimize your path to graduation. 
+                            It considers prerequisites, course availability, and balances your workload across semesters.
+                        </p>
+                        
+                        {% if plan %}
+                            <div class="accordion" id="semesterAccordion">
+                                {% for semester in plan %}
+                                    <div class="accordion-item">
+                                        <h2 class="accordion-header" id="heading{{ semester.semester }}">
+                                            <button class="accordion-button {% if not loop.first %}collapsed{% endif %}" type="button" 
+                                                    data-bs-toggle="collapse" data-bs-target="#collapse{{ semester.semester }}">
+                                                Semester {{ semester.semester }}
+                                                {% if semester.details %}
+                                                    <span class="ms-2 badge bg-info">{{ semester.details }}</span>
+                                                {% endif %}
+                                            </button>
+                                        </h2>
+                                        <div id="collapse{{ semester.semester }}" class="accordion-collapse collapse {% if loop.first %}show{% endif %}" 
+                                             data-bs-parent="#semesterAccordion">
+                                            <div class="accordion-body">
+                                                {% if semester.courses %}
+                                                    <div class="table-responsive">
+                                                        <table class="table table-hover">
+                                                            <thead>
+                                                                <tr>
+                                                                    <th>Course Code</th>
+                                                                    <th>Course Name</th>
+                                                                    <th>Credits</th>
+                                                                    <th>Branch</th>
+                                                                    <th>Action</th>
+                                                                </tr>
+                                                            </thead>
+                                                            <tbody>
+                                                                {% for course in semester.courses %}
+                                                                    <tr>
+                                                                        <td>{{ course.course_code }}</td>
+                                                                        <td>{{ course.course_name }}</td>
+                                                                        <td>{{ course.credits }}</td>
+                                                                        <td>{{ course.branch }}</td>
+                                                                        <td>
+                                                                            <form method="POST" action="{{ url_for('enroll') }}" class="d-inline">
+                                                                                <input type="hidden" name="course_code" value="{{ course.course_code }}">
+                                                                                <button type="submit" class="btn btn-sm btn-primary">Enroll</button>
+                                                                            </form>
+                                                                        </td>
+                                                                    </tr>
+                                                                {% endfor %}
+                                                            </tbody>
+                                                        </table>
+                                                    </div>
+                                                {% else %}
+                                                    <div class="alert alert-info">
+                                                        No courses planned for this semester.
+                                                    </div>
+                                                {% endif %}
+                                            </div>
+                                        </div>
+                                    </div>
+                                {% endfor %}
+                            </div>
+                        {% else %}
+                            <div class="alert alert-info">
+                                No course plan generated yet. Please check back later.
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
+                
+                <div class="card">
+                    <div class="card-header bg-primary text-white">
+                        <h5 class="card-title mb-0">Design Techniques Used</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-4">
+                                    <h6 class="fw-bold">Dynamic Programming</h6>
+                                    <p>Optimizes your course distribution across semesters to balance workload and ensure prerequisites are met.</p>
+                                </div>
+                                
+                                <div class="mb-4">
+                                    <h6 class="fw-bold">Greedy Method</h6>
+                                    <p>Prioritizes important courses first, such as core subjects and prerequisites, before selecting electives.</p>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-4">
+                                    <h6 class="fw-bold">Divide and Conquer</h6>
+                                    <p>Splits the entire curriculum into manageable sections (core subjects, electives) for independent optimization.</p>
+                                </div>
+                                
+                                <div class="mb-4">
+                                    <h6 class="fw-bold">Hash Table with Collision Handling</h6>
+                                    <p>Provides fast lookups for course information, reducing processing time for complex operations.</p>
+                                </div>
+                                
+                                <div class="mb-4">
+                                    <h6 class="fw-bold">Graph Representation</h6>
+                                    <p>Models course dependencies using a directed acyclic graph (DAG) where edges represent prerequisite relationships.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

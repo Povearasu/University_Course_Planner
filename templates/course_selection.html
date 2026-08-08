@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Course Selection - Course Planner</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body>
+    <div class="container">
+        <div class="row justify-content-center mt-5">
+            <div class="col-md-10">
+                <div class="card shadow">
+                    <div class="card-header bg-primary text-white">
+                        <h2 class="mb-0">Course Selection</h2>
+                    </div>
+                    <div class="card-body">
+                        <div class="alert alert-info">
+                            <p><strong>Student ID:</strong> {{ student_id }}</p>
+                            <p><strong>Name:</strong> {{ student_name }}</p>
+                            <p><strong>Branch:</strong> {{ branch }}</p>
+                            <p><strong>Selected Semester:</strong> {{ selected_semester }}</p>
+                        </div>
+                        
+                        <h4 class="mb-3">Please enter grades for all courses from Semester 1 to {{ selected_semester }}</h4>
+                        <p class="text-muted">Select a grade for each course you've taken. You don't need to check the boxes - just select grades.</p>
+                        
+                        <form method="POST" action="{{ url_for('enroll') }}" id="enrollmentForm">
+                            {% for semester, courses in semester_courses.items() %}
+                                <div class="card mb-4">
+                                    <div class="card-header bg-secondary text-white">
+                                        <h5 class="mb-0">Semester {{ semester }}</h5>
+                                    </div>
+                                    <div class="card-body">
+                                        {% if courses %}
+                                            <div class="table-responsive">
+                                                <table class="table table-hover">
+                                                    <thead>
+                                                        <tr>
+                                                            <th>Course Code</th>
+                                                            <th>Course Name</th>
+                                                            <th>Credits</th>
+                                                            <th>Grade</th>
+                                                        </tr>
+                                                    </thead>
+                                                    <tbody>
+                                                        {% for course in courses %}
+                                                            <tr>
+                                                                <td>{{ course.course_code }}</td>
+                                                                <td>{{ course.course_name }}</td>
+                                                                <td>{{ course.credits }}</td>
+                                                                <td>
+                                                                    <select class="form-select form-select-sm grade-select" name="grade_{{ course.course_code }}" data-course="{{ course.course_code }}">
+                                                                        <option value="N/A">Select Grade</option>
+                                                                        <option value="O">O</option>
+                                                                        <option value="A">A</option>
+                                                                        <option value="B">B</option>
+                                                                        <option value="C">C</option>
+                                                                        
+                                                                    </select>
+                                                                </td>
+                                                            </tr>
+                                                        {% endfor %}
+                                                    </tbody>
+                                                </table>
+                                            </div>
+                                        {% else %}
+                                            <div class="alert alert-warning">
+                                                No courses available for Semester {{ semester }} in your branch.
+                                            </div>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                            {% endfor %}
+                            
+                            <div class="d-grid gap-2 mt-3">
+                                <button type="submit" class="btn btn-primary">Save Course Grades</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const form = document.getElementById('enrollmentForm');
+            const gradeSelects = document.querySelectorAll('.grade-select');
+            
+            // Form validation
+            form.addEventListener('submit', function(event) {
+                let hasSelectedGrades = false;
+                
+                gradeSelects.forEach(function(select) {
+                    if (select.value !== 'N/A') {
+                        hasSelectedGrades = true;
+                    }
+                });
+                
+                if (!hasSelectedGrades) {
+                    event.preventDefault();
+                    alert('Please select at least one grade before submitting.');
+                }
+            });
+            
+            // Highlight rows with selected grades
+            gradeSelects.forEach(function(select) {
+                select.addEventListener('change', function() {
+                    const row = this.closest('tr');
+                    if (this.value !== 'N/A') {
+                        row.classList.add('table-success');
+                    } else {
+                        row.classList.remove('table-success');
+                    }
+                });
+            });
+        });
+    </script>
+</body>
+</html>

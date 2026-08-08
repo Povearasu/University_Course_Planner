@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Personalized Course Planner</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body>
+    <div class="container">
+        <div class="row justify-content-center mt-5">
+            <div class="col-md-8">
+                <div class="card shadow">
+                    <div class="card-body text-center">
+                        <h1 class="card-title mb-4">Personalized Course Planner</h1>
+                        <p class="card-text">
+                            Welcome to the Personalized Course Planner for University Students. 
+                            This system helps you plan your academic journey by suggesting optimized course selections 
+                            based on your progress, prerequisites, and degree requirements.
+                        </p>
+                        <div class="d-grid gap-2 col-6 mx-auto mt-4">
+                            <a href="{{ url_for('login') }}" class="btn btn-primary">Login</a>
+                            <a href="{{ url_for('register') }}" class="btn btn-outline-primary">Register</a>
+                        </div>
+                    </div>
+                    <div class="card-footer text-center text-muted">
+                        <p>Developed by: ABITH M R & POVEARASU L</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
